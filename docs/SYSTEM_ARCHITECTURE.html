@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaThip — System Architecture</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--blue:#2f6fed;--bg:#eef3fb;--line:#e2e8f0}
+*{margin:0;box-sizing:border-box}
+body{font-family:"Segoe UI","Sarabun",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:30px 22px 50px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:27px;font-weight:800;letter-spacing:-.4px}
+h1 .em{color:var(--blue)}
+.sub{color:var(--mut);font-size:14.5px;margin-top:5px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 14px}
+.tag{background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;
+ display:flex;align-items:center;gap:7px;box-shadow:0 1px 2px #0000000a}
+.dot{width:9px;height:9px;border-radius:50%}
+.card{background:#fff;border-radius:18px;box-shadow:0 8px 30px #0f172a14;padding:14px}
+svg{width:100%;height:auto;display:block}
+.foot{color:var(--mut);font-size:12.3px;margin-top:14px;text-align:center;line-height:1.6}
+.foot b{color:#334155}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚗 <span class="em">TaThip</span> — System Architecture</h1>
+  <div class="sub">Desktop application (offline-first) · ML รันในเครื่อง: YOLO26 + ByteTrack + <b>dual Re-ID</b> (รถ/มอเตอร์ไซค์) · แผนที่/เส้นทางออนไลน์</div>
+
+  <div class="legend">
+    <span class="tag"><span class="dot" style="background:#2f6fed"></span>YOLO26 · ตรวจจับ</span>
+    <span class="tag"><span class="dot" style="background:#0891b2"></span>ByteTrack · ติดตาม</span>
+    <span class="tag"><span class="dot" style="background:#d97706"></span>EasyOCR · อ่านเวลา</span>
+    <span class="tag"><span class="dot" style="background:#7c3aed"></span>VeRi · รถ (2048-D)</span>
+    <span class="tag"><span class="dot" style="background:#e11d48"></span>OSNet-AIN · person Re-ID มอไซค์ (512-D)</span>
+    <span class="tag"><span class="dot" style="background:#059669"></span>Cosine + Union-Find</span>
+    <span class="tag"><span class="dot" style="background:#db2777"></span>Leaflet + OSRM</span>
+  </div>
+
+  <div class="card">
+  <svg viewBox="0 0 1200 660" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Sarabun, sans-serif">
+    <defs>
+      <marker id="ah" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#2f6fed"/>
+      </marker>
+      <marker id="ahg" markerWidth="9" markerHeight="9" refX="7.5" refY="3" orient="auto" markerUnits="strokeWidth">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#94a3b8"/>
+      </marker>
+      <filter id="sh" x="-20%" y="-20%" width="140%" height="150%">
+        <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#0f172a" flood-opacity="0.12"/>
+      </filter>
+      <style>
+        .grp{fill:#f8fafc;stroke:#94a3b8;stroke-width:1.4;stroke-dasharray:7 5}
+        .sub{fill:#ffffff;stroke-width:1.3;stroke-dasharray:5 4}
+        .gl{font-size:12.5px;font-weight:800}
+        .tile{stroke-width:1.3;filter:url(#sh)}
+        .tt{font-size:12.5px;font-weight:800;fill:#0f172a;text-anchor:middle}
+        .ts{font-size:10.5px;fill:#64748b;text-anchor:middle}
+        .ico{font-size:20px;text-anchor:middle}
+        .flow{stroke:#2f6fed;stroke-width:2.3;fill:none;marker-end:url(#ah)}
+        .flow2{stroke:#2f6fed;stroke-width:2.3;fill:none;marker-end:url(#ah);marker-start:url(#ah)}
+        .dash{stroke:#94a3b8;stroke-width:1.8;fill:none;stroke-dasharray:5 4;marker-end:url(#ahg)}
+        .alab{font-size:10px;font-weight:700;fill:#7c3aed}
+      </style>
+    </defs>
+
+    <!-- ===== USER ===== -->
+    <text x="72" y="176" class="ico" font-size="30">👮</text>
+    <text x="72" y="208" class="tt">เจ้าหน้าที่</text>
+    <text x="72" y="224" class="ts">ผู้สืบสวน</text>
+
+    <!-- ===== APP CONTAINER ===== -->
+    <rect x="150" y="70" width="760" height="575" rx="16" class="grp"/>
+    <text x="170" y="92" class="gl" fill="#334155">🖥️ TaThip Desktop App — pywebview + Edge WebView2 (Windows)</text>
+
+    <!-- ===== FRONTEND ===== -->
+    <rect x="175" y="108" width="715" height="122" rx="13" fill="#eff4ff" stroke="#bcd0ff" stroke-width="1.3"/>
+    <text x="192" y="128" class="gl" fill="#2f6fed">Frontend · WebView (HTML / CSS / JS)</text>
+    <rect x="195" y="142" width="205" height="76" rx="11" class="tile" fill="#e0ecff" stroke="#93b4f5"/>
+    <text x="297" y="170" class="ico">🗺️</text><text x="297" y="192" class="tt">Leaflet Map</text><text x="297" y="208" class="ts">แผนที่ · หมุดกล้อง</text>
+    <rect x="412" y="142" width="205" height="76" rx="11" class="tile" fill="#e0ecff" stroke="#93b4f5"/>
+    <text x="514" y="170" class="ico">🔎</text><text x="514" y="192" class="tt">Search &amp; Filter</text><text x="514" y="208" class="ts">ประเภท/สี/กล้อง/เวลา</text>
+    <rect x="629" y="142" width="255" height="76" rx="11" class="tile" fill="#e0ecff" stroke="#93b4f5"/>
+    <text x="756" y="170" class="ico">🛣️</text><text x="756" y="192" class="tt">Visualize · Pathway</text><text x="756" y="208" class="ts">ลูกศรวิ่งตามถนนจริง</text>
+
+    <!-- ===== BACKEND ===== -->
+    <rect x="175" y="258" width="715" height="372" rx="13" fill="#f5f1ff" stroke="#d6c8fb" stroke-width="1.3"/>
+    <text x="192" y="278" class="gl" fill="#7c3aed">Python Backend · js_api  (OpenCV · NumPy · PyTorch / CUDA)</text>
+
+    <!-- OCR -->
+    <rect x="195" y="292" width="122" height="140" rx="11" class="tile" fill="#fff4e0" stroke="#f0c674"/>
+    <text x="256" y="326" class="ico">🕐</text><text x="256" y="352" class="tt">OCR เวลา</text><text x="256" y="369" class="ts">EasyOCR</text>
+    <text x="256" y="385" class="ts">อ่าน timestamp</text><text x="256" y="399" class="ts">เฟรมแรก</text>
+
+    <!-- ML pipeline box -->
+    <rect x="332" y="290" width="548" height="160" rx="12" class="sub" stroke="#c9b8f0"/>
+    <text x="346" y="308" class="gl" fill="#7c3aed">ML Pipeline</text>
+
+    <rect x="346" y="320" width="120" height="118" rx="10" class="tile" fill="#e6efff" stroke="#93b4f5"/>
+    <text x="406" y="350" class="ico">🎯</text><text x="406" y="374" class="tt">YOLO26</text><text x="406" y="390" class="ts">ตรวจจับรถ</text><text x="406" y="404" class="ts">(COCO)</text>
+
+    <rect x="476" y="320" width="120" height="118" rx="10" class="tile" fill="#e0f5f8" stroke="#7fc9d6"/>
+    <text x="536" y="350" class="ico">🧭</text><text x="536" y="372" class="tt">ByteTrack</text><text x="536" y="388" class="ts">ทุกเฟรม</text><text x="536" y="402" class="ts">+ crop คุณภาพ</text>
+
+    <!-- Re-ID dual -->
+    <rect x="606" y="320" width="140" height="118" rx="10" class="tile" fill="#ffffff" stroke="#b79df0"/>
+    <text x="676" y="337" class="tt" fill="#7c3aed">🧬 Re-ID (แยกประเภท)</text>
+    <rect x="614" y="345" width="124" height="40" rx="7" fill="#f3eeff" stroke="#c3aef0" stroke-width="1"/>
+    <text x="676" y="360" class="tt" font-size="11">🚗 VeRi · R50-IBN</text><text x="676" y="376" class="ts">รถ · 2048-D</text>
+    <rect x="614" y="391" width="124" height="42" rx="7" fill="#fff1f4" stroke="#f3a9bd" stroke-width="1"/>
+    <text x="676" y="406" class="tt" font-size="11" fill="#be123c">🏍️ OSNet-AIN (DG)</text><text x="676" y="422" class="ts">person Re-ID · มอไซค์ · 512-D</text>
+
+    <!-- Matching -->
+    <rect x="762" y="320" width="106" height="118" rx="10" class="tile" fill="#e3f7ec" stroke="#84cfa5"/>
+    <text x="815" y="350" class="ico">🔗</text><text x="815" y="374" class="tt">Matching</text><text x="815" y="390" class="ts">cosine +</text><text x="815" y="404" class="ts">union-find</text>
+    <text x="815" y="418" class="ts">(space เดียวกัน)</text>
+
+    <!-- Data band -->
+    <rect x="195" y="470" width="685" height="140" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+    <text x="210" y="490" class="gl" fill="#475569">💾 Data — ไฟล์ในเครื่อง (local, ไม่ใช้ cloud)</text>
+    <rect x="210" y="502" width="155" height="90" rx="10" class="tile" fill="#eef2f7" stroke="#b6c2d1"/>
+    <text x="287" y="532" class="ico" font-size="18">🗄️</text><text x="287" y="556" class="tt">SQLite</text><text x="287" y="572" class="ts">tathip.db · กล้อง/เส้นทาง</text>
+    <rect x="378" y="502" width="180" height="90" rx="10" class="tile" fill="#eef2f7" stroke="#b6c2d1"/>
+    <text x="468" y="532" class="ico" font-size="18">📄</text><text x="468" y="556" class="tt">JSON store</text><text x="468" y="572" class="ts">tracks_store / tracks_data.js</text>
+    <rect x="570" y="502" width="140" height="90" rx="10" class="tile" fill="#eef2f7" stroke="#b6c2d1"/>
+    <text x="640" y="532" class="ico" font-size="18">🖼️</text><text x="640" y="556" class="tt">Crops + emb</text><text x="640" y="572" class="ts">img/ (รูปยืนยัน)</text>
+    <rect x="722" y="502" width="150" height="90" rx="10" class="tile" fill="#eef2f7" stroke="#b6c2d1"/>
+    <text x="797" y="532" class="ico" font-size="18">🎬</text><text x="797" y="556" class="tt">Video (reference)</text><text x="797" y="572" class="ts">data/videos · เก็บ path</text>
+
+    <!-- ===== EXTERNAL ===== -->
+    <text x="1054" y="112" class="gl" fill="#64748b" text-anchor="middle">☁️ External</text>
+    <rect x="948" y="128" width="212" height="104" rx="12" class="tile" fill="#fde8ef" stroke="#f19cbb"/>
+    <text x="1054" y="160" class="ico">⚡</text><text x="1054" y="186" class="tt">GPU · NVIDIA</text><text x="1054" y="202" class="ts">RTX 3060 · CUDA</text><text x="1054" y="216" class="ts">เร่ง YOLO + Re-ID</text>
+    <rect x="948" y="298" width="212" height="92" rx="12" class="tile" fill="#e8f6ff" stroke="#8ec7ee"/>
+    <text x="1054" y="328" class="ico">🌐</text><text x="1054" y="354" class="tt">OpenStreetMap</text><text x="1054" y="370" class="ts">แผนที่ (tiles)</text>
+    <rect x="948" y="418" width="212" height="92" rx="12" class="tile" fill="#e8f6ff" stroke="#8ec7ee"/>
+    <text x="1054" y="448" class="ico">🛣️</text><text x="1054" y="474" class="tt">OSRM API</text><text x="1054" y="490" class="ts">เส้นทางถนนจริง</text>
+
+    <!-- ===== ARROWS ===== -->
+    <path class="flow" d="M118,180 L171,180"/>                        <!-- user -> frontend -->
+    <path class="flow2" d="M300,232 L300,256"/>                       <!-- frontend <-> backend -->
+    <text x="308" y="250" class="alab">js_api</text>
+    <path class="flow" d="M317,372 L344,380"/>                        <!-- OCR -> YOLO -->
+    <path class="flow" d="M466,379 L474,379"/>                        <!-- YOLO -> ByteTrack -->
+    <path class="flow" d="M596,379 L604,379"/>                        <!-- ByteTrack -> ReID -->
+    <path class="flow" d="M746,379 L760,379"/>                        <!-- ReID -> Matching -->
+    <path class="flow" d="M815,438 L815,468"/>                        <!-- Matching -> Data -->
+    <path class="dash" d="M195,520 L165,520 L165,182 L171,180"/>      <!-- Data -> Frontend (โหลด tracks_data.js) -->
+    <path class="flow" d="M872,352 L946,182"/>                        <!-- pipeline -> GPU -->
+    <path class="flow2" d="M886,168 L928,168 L928,344 L946,344"/>     <!-- frontend <-> OSM -->
+    <path class="flow2" d="M886,196 L938,196 L938,464 L946,464"/>     <!-- frontend <-> OSRM -->
+  </svg>
+  </div>
+
+  <div class="foot">
+    <b>การไหล:</b> เจ้าหน้าที่ → Frontend (WebView) ⇄ Python Backend (js_api) ·
+    เพิ่มกล้อง → <b>OCR</b> + <b>YOLO26 → ByteTrack (ทุกเฟรม + คัด crop คุณภาพ) → Re-ID</b>
+    (🚗 VeRi 2048-D สำหรับรถ · 🏍️ OSNet-AIN person Re-ID 512-D สำหรับมอเตอร์ไซค์ — จับ feature “คนขี่”)
+    → <b>Matching</b> (cosine + union-find เทียบเฉพาะ space เดียวกัน) → เก็บลง <b>Data</b> ·
+    ค้นหา/Visualize อ่านจาก Data + ดึงแผนที่/เส้นทางจาก OpenStreetMap &amp; OSRM ·
+    <b>ทุกอย่างรันในเครื่อง (GPU) ยกเว้นแผนที่/เส้นทางที่ออนไลน์</b>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaThip — สถาปัตยกรรมโมเดล AI (v2)</title>
+<style>
+:root{--blue:#2f6fed;--ink:#0f172a;--mut:#64748b;--line:#e2e8f0;--bg:#f6f8fc;
+ --c1:#2f6fed;--c2:#7c3aed;--c3:#0891b2;--c4:#059669;--c5:#d97706;--c6:#db2777;--moto:#e11d48;}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI","Sarabun",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+ padding:34px 20px 60px;line-height:1.5;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font-size:29px;font-weight:800;letter-spacing:-.5px}
+h1 .em{color:var(--blue)}
+.sub{color:var(--mut);margin-top:6px;font-size:15px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 26px}
+.tag{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;
+ display:flex;align-items:center;gap:7px;box-shadow:0 1px 2px #0000000a}
+.dot{width:9px;height:9px;border-radius:50%}
+.phase{margin:30px 0 12px;display:flex;align-items:center;gap:12px}
+.phase .n{width:30px;height:30px;border-radius:9px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
+.phase h2{font-size:19px;font-weight:800}
+.phase .desc{color:var(--mut);font-size:13.5px;margin-left:auto;text-align:right;max-width:44%}
+.flow{display:flex;align-items:stretch;gap:0;flex-wrap:wrap}
+.card{flex:1;min-width:150px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:15px 14px;
+ box-shadow:0 4px 14px #0f172a0d;position:relative;display:flex;flex-direction:column}
+.card .ic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;margin-bottom:9px;color:#fff;font-size:19px}
+.card h3{font-size:15px;font-weight:800}
+.card .tech{font-size:11.5px;font-weight:700;color:var(--blue);margin:3px 0 7px}
+.card p{font-size:12.4px;color:var(--mut);line-height:1.45}
+.card .kv{margin-top:auto;padding-top:8px;border-top:1px dashed var(--line);font-size:11.3px;color:#334155}
+.card .kv b{color:var(--ink)}
+.arrow{align-self:center;color:#cbd5e1;font-size:24px;padding:0 3px;flex:none;font-weight:800}
+.note{background:#eef4ff;border:1px solid #d3e2ff;border-radius:14px;padding:13px 16px;margin-top:14px;font-size:13.3px;color:#26417a}
+.note b{color:var(--blue)}
+.branch{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:6px}
+.bcard{background:#fff;border-radius:16px;padding:16px 16px;box-shadow:0 4px 14px #0f172a0d;border:1.5px solid}
+.bcard.moto{border-color:#f5b5c4;background:#fff5f7}
+.bcard.veh{border-color:#c9b8f0;background:#faf8ff}
+.bcard h3{font-size:16px;font-weight:800;display:flex;align-items:center;gap:8px}
+.bcard .pill{font-size:11px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff}
+.bcard p{font-size:12.7px;color:#475569;margin-top:7px}
+.bcard .d{font-size:11.5px;font-weight:700;margin-top:8px;color:#334155}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.foot{margin-top:36px;color:var(--mut);font-size:12.3px;text-align:center}
+.badge{display:inline-block;background:#dcfce7;color:#166534;font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:6px;margin-left:6px;vertical-align:middle}
+@media(max-width:760px){.split,.branch{grid-template-columns:1fr}.phase .desc{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🚗 <span class="em">TaThip</span> — สถาปัตยกรรมโมเดล AI <span class="badge">v2 · dual Re-ID</span></h1>
+  <div class="sub">ค้นหา &amp; ติดตามยานพาหนะข้ามกล้อง CCTV · แยก embedding รถ / มอเตอร์ไซค์ · human-in-the-loop · ขอนแก่น</div>
+
+  <div class="legend">
+    <span class="tag"><span class="dot" style="background:var(--c1)"></span>YOLO26 · ตรวจจับ</span>
+    <span class="tag"><span class="dot" style="background:var(--c3)"></span>ByteTrack · ติดตาม</span>
+    <span class="tag"><span class="dot" style="background:var(--c5)"></span>EasyOCR · อ่านเวลา</span>
+    <span class="tag"><span class="dot" style="background:var(--c2)"></span>VeRi Re-ID · รถ (2048-D)</span>
+    <span class="tag"><span class="dot" style="background:var(--moto)"></span>OSNet person Re-ID · มอไซค์ (512-D)</span>
+    <span class="tag"><span class="dot" style="background:var(--c4)"></span>Cosine + Union-Find</span>
+    <span class="tag"><span class="dot" style="background:var(--c6)"></span>OSRM · เส้นทางถนน</span>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase"><div class="n">1</div><h2>ตรวจจับ &amp; ติดตามต่อกล้อง (ทุกเฟรม)</h2>
+    <div class="desc">แปลงวิดีโอดิบ → track คุณภาพต่อกล้อง</div></div>
+  <div class="flow">
+    <div class="card">
+      <div class="ic" style="background:var(--c5)">🕐</div>
+      <h3>อ่านเวลาคลิป</h3>
+      <div class="tech">EasyOCR</div>
+      <p>crop มุมซ้ายบน + upscale 3× → parse วันที่/เวลา เป็นเวลาเริ่ม (มี fallback กรอกเอง)</p>
+      <div class="kv">อ้างอิงไฟล์ · <b>start_time</b></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card">
+      <div class="ic" style="background:var(--c1)">🎯</div>
+      <h3>ตรวจจับรถ</h3>
+      <div class="tech">YOLO26s (COCO)</div>
+      <p>car / motorcycle / bus / truck เป็น bbox + conf (อัปจาก v8s → แม่นขึ้น)</p>
+      <div class="kv">conf ≥ <b>0.30</b> · imgsz 640</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card">
+      <div class="ic" style="background:var(--c3)">🧭</div>
+      <h3>ติดตามในกล้อง</h3>
+      <div class="tech">ByteTrack · ทุกเฟรม</div>
+      <p>ป้อนทุกเฟรม → ID ไม่แตก + กรองด้วยโซน ROI (จุดกลาง bbox ในโซน)</p>
+      <div class="kv">1 track = รถ 1 คัน</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card">
+      <div class="ic" style="background:var(--c4)">🖼️</div>
+      <h3>เลือก crop คุณภาพ</h3>
+      <div class="tech">sharpness × size × edge</div>
+      <p>คัด 8 crop ดีสุด: คมชัด (Laplacian) + ใหญ่ + ไม่ติดขอบเฟรม (ไม่เอาเบลอ/รถโดนตัด)</p>
+      <div class="kv">โหวตประเภทถ่วง <b>conf × area</b></div>
+    </div>
+  </div>
+  <div class="note">🔎 <b>กรองคุณภาพ track:</b> เก็บเฉพาะที่เห็น ≥ <b>8 เฟรม</b> · conf เฉลี่ย ≥ <b>0.40</b> ·
+    ประเภทตัดสินด้วย <b>โหวตถ่วงน้ำหนัก</b> (เฟรมชัด+ใหญ่+มั่นใจ มีน้ำหนักมาก) ลดสลับ car↔กระบะ↔บัส</div>
+
+  <!-- PHASE 2 : dual Re-ID -->
+  <div class="phase"><div class="n">2</div><h2>สกัดลายเซ็นภาพ — แยกตามประเภท</h2>
+    <div class="desc">มอเตอร์ไซค์ใช้ feature “คนขี่” · รถใช้ feature “ตัวรถ”</div></div>
+  <div class="branch">
+    <div class="bcard moto">
+      <h3>🏍️ มอเตอร์ไซค์ <span class="pill" style="background:var(--moto)">person Re-ID</span></h3>
+      <p>VeRi ไม่รู้จัก “คน” → มอไซค์แยกคันไม่ออก. สลับไปใช้ <b>OSNet-AIN x1.0 (DG)</b> ที่จับ
+        <b>เสื้อ · หมวกกันน็อค · ท่านั่ง · สัมภาระ</b> ของคนขี่ (คงที่ภายในวันเดียว)</p>
+      <div class="d">preprocess 128×256 (สัดส่วนคน) → เวกเตอร์ <b>512-D</b></div>
+    </div>
+    <div class="bcard veh">
+      <h3>🚗 รถ (เก๋ง/กระบะ/บัส) <span class="pill" style="background:var(--c2)">VeRi Re-ID</span></h3>
+      <p><b>ResNet50-IBN</b> (FastReID SBS, เทรน VeRi-776) จับ feature ตัวรถ — ทรง กระจังหน้า ไฟ สี</p>
+      <div class="d">preprocess 256×256 → เวกเตอร์ <b>2048-D</b></div>
+    </div>
+  </div>
+  <div class="note">🧪 <b>รวม embedding:</b> embed 8 crop → <b>ตัด outlier</b> (ทิ้ง crop ที่เพี้ยนจากกลุ่ม: โดนบัง/เบลอ/ติดคันอื่น)
+    → เฉลี่ย + L2-normalize · เก็บ <b>สี (HSV)</b> + <b>เวลา</b> ต่อ track</div>
+
+  <!-- PHASE 3 -->
+  <div class="phase"><div class="n">3</div><h2>จับคู่ข้ามกล้อง</h2>
+    <div class="desc">เทียบเฉพาะ space เดียวกัน — มอไซค์↔มอไซค์ · รถ↔รถ</div></div>
+  <div class="split">
+    <div class="card">
+      <div class="ic" style="background:var(--c4)">📐</div>
+      <h3>Cosine similarity</h3>
+      <div class="tech">ต่อ embedding space</div>
+      <p>วัดความเหมือน — <b>ไม่เทียบข้าม space</b> (512 vs 2048) → มอไซค์ไม่มีวัน match กับรถเก๋ง</p>
+      <div class="kv">threshold ≥ <b>0.66–0.80</b></div>
+    </div>
+    <div class="card">
+      <div class="ic" style="background:var(--c4)">🔗</div>
+      <h3>Union-Find (mutual-best)</h3>
+      <div class="tech">จัดกลุ่มยานพาหนะ</div>
+      <p>รวม track ต่างกล้องของคันเดียวกันให้ <b>vehicle id</b> เดียว</p>
+      <div class="kv">ผล: <b>tracks_data.js</b></div>
+    </div>
+  </div>
+
+  <!-- PHASE 4 -->
+  <div class="phase"><div class="n">4</div><h2>ค้นหา &amp; แสดงผล (บนแอป)</h2>
+    <div class="desc">เจ้าหน้าที่เลือก → ยืนยัน → ลากเส้นทาง</div></div>
+  <div class="flow">
+    <div class="card">
+      <div class="ic" style="background:var(--c1)">🎛️</div>
+      <h3>กรอง + เลือกเป้าหมาย</h3>
+      <div class="tech">ประเภท/สี/กล้อง/เวลา</div>
+      <p>เลือกรถต้องสงสัย 1 คัน — ระบบค้นเฉพาะ track <b>space เดียวกับเป้าหมาย</b></p>
+      <div class="kv">เริ่มต้น <b>ไม่มีติ๊ก</b> ให้คนติ๊กเอง</div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card">
+      <div class="ic" style="background:var(--c2)">🏆</div>
+      <h3>จัดอันดับคันที่เหมือน</h3>
+      <div class="tech">Cosine · human-in-the-loop</div>
+      <p>เรียงตามความเหมือน Re-ID ให้เจ้าหน้าที่ <b>ติ๊กยืนยันเอง</b></p>
+      <div class="kv">threshold ~<b>0.62</b></div>
+    </div>
+    <div class="arrow">→</div>
+    <div class="card">
+      <div class="ic" style="background:var(--c6)">🗺️</div>
+      <h3>Visualize เส้นทาง</h3>
+      <div class="tech">Leaflet + OSRM</div>
+      <p>หมุดกล้อง + เวลา → ลูกศร/จุดวิ่งตาม <b>ถนนจริง</b> ตามลำดับเวลา (โหมด Pathway)</p>
+      <div class="kv">บันทึกเปิดซ้ำได้</div>
+    </div>
+  </div>
+
+  <div class="foot">TaThip v2 · EasyOCR → YOLO26 → ByteTrack → crop คุณภาพ → <b>VeRi (รถ) / OSNet (มอไซค์)</b> → Cosine/Union-Find → Leaflet/OSRM ·
+    batch processing · แผนผังสร้างจาก pipeline จริงในโค้ด</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TaThip — ผลวัดความแม่นยำของโมเดล</title>
+<style>
+:root{--ink:#0f172a;--mut:#64748b;--blue:#2f6fed;--bg:#f6f8fc;--line:#e2e8f0;
+ --green:#059669;--amber:#d97706;--red:#e11d48;--purple:#7c3aed}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI","Sarabun",system-ui,sans-serif;background:var(--bg);color:var(--ink);padding:34px 20px 60px;line-height:1.55}
+.wrap{max-width:1080px;margin:0 auto}
+h1{font-size:28px;font-weight:800;letter-spacing:-.4px}
+h1 .em{color:var(--blue)}
+.sub{color:var(--mut);margin-top:6px;font-size:14.5px}
+h2{font-size:20px;font-weight:800;margin:30px 0 6px;display:flex;align-items:center;gap:10px}
+h2 .b{width:28px;height:28px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-size:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 4px 14px #0f172a0d;padding:18px 20px;margin-top:14px}
+.steps{list-style:none;counter-reset:s;font-size:13.5px;color:#334155}
+.steps li{counter-increment:s;padding:5px 0 5px 30px;position:relative}
+.steps li::before{content:counter(s);position:absolute;left:0;top:5px;width:20px;height:20px;border-radius:50%;background:#eef4ff;color:var(--blue);font-weight:800;font-size:11px;display:grid;place-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:6px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;text-align:center}
+.kpi .v{font-size:30px;font-weight:800;line-height:1.1}
+.kpi .l{font-size:12px;color:var(--mut);margin-top:4px}
+.kpi.good .v{color:var(--green)} .kpi.warn .v{color:var(--amber)} .kpi.info .v{color:var(--blue)}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:13px}
+th,td{padding:8px 10px;text-align:center;border-bottom:1px solid var(--line)}
+th{background:#f1f5f9;font-weight:800;font-size:12px}
+td.name{text-align:left;font-weight:700}
+.bar{height:8px;border-radius:5px;background:#e2e8f0;overflow:hidden;display:inline-block;width:80px;vertical-align:middle}
+.bar>i{display:block;height:100%;background:var(--green)}
+.note{background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;padding:12px 15px;margin-top:12px;font-size:13px;color:#9a3412}
+.note.blue{background:#eff6ff;border-color:#bfdbfe;color:#1e40af}
+.hl{background:#dcfce7;color:#166534;padding:1px 6px;border-radius:5px;font-weight:800}
+.diag td{font-variant-numeric:tabular-nums}
+.diag .hit{background:#dcfce7;font-weight:800}
+.foot{margin-top:34px;color:var(--mut);font-size:12px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>📊 <span class="em">TaThip</span> — ผลวัดความแม่นยำของโมเดล</h1>
+  <div class="sub">วัดเป็นตัวเลขจากชุดข้อมูลที่มีเฉลย (ground truth) · YOLO26 detection + VeRi/OSNet Re-ID · <code>eval/run_eval.py</code></div>
+
+  <!-- ================= A ================= -->
+  <h2><span class="b">A</span> Detection + Type — YOLO26</h2>
+  <div class="card">
+    <b>ขั้นตอน</b>
+    <ol class="steps">
+      <li>Ground truth: Thai Vehicle test set <b>467 ภาพ</b> (มี label กล่อง+ประเภท 7 คลาส)</li>
+      <li>รัน YOLO26 (COCO: car/motorcycle/bus/truck, conf≥0.25, imgsz 640) ทุกภาพ</li>
+      <li>จับคู่กล่องทำนาย ↔ เฉลย ด้วย <b>IoU ≥ 0.5</b> → นับ TP / FP / FN</li>
+      <li>map คลาส: taxi→car, pickup/trailer→รถกระบะ(truck), bike→motorcycle แล้วเทียบประเภทบนกล่องที่จับคู่ได้</li>
+    </ol>
+  </div>
+  <div class="kpis">
+    <div class="kpi good"><div class="v">67.3%</div><div class="l">Recall (เจอรถ 742/1103)</div></div>
+    <div class="kpi good"><div class="v">78.3%</div><div class="l">Type accuracy (บนกล่องที่จับคู่)</div></div>
+    <div class="kpi warn"><div class="v">22.8%</div><div class="l">Precision* (ดูหมายเหตุ)</div></div>
+    <div class="kpi info"><div class="v">467</div><div class="l">ภาพทดสอบ</div></div>
+  </div>
+  <div class="card">
+    <b>Confusion matrix ประเภท</b> (แถว = เฉลย · คอลัมน์ = โมเดลทาย · ทแยงเขียว = ถูก)
+    <table class="diag">
+      <tr><th>เฉลย ↓ / ทาย →</th><th>เก๋ง</th><th>มอไซค์</th><th>รถบัส</th><th>รถกระบะ</th></tr>
+      <tr><td class="name">เก๋ง (car)</td><td class="hit">306</td><td>0</td><td>2</td><td>26</td></tr>
+      <tr><td class="name">มอเตอร์ไซค์</td><td>2</td><td class="hit">4</td><td>0</td><td>0</td></tr>
+      <tr><td class="name">รถบัส (bus)</td><td>8</td><td>0</td><td class="hit">91</td><td>21</td></tr>
+      <tr><td class="name">รถกระบะ (truck/pickup)</td><td>84</td><td>0</td><td>18</td><td class="hit">180</td></tr>
+    </table>
+    <div class="note">⚠️ <b>Precision ต่ำเพราะ label เฉลยมาไม่ครบ</b> — dataset ติดป้ายเฉลี่ย ~2.4 คัน/ภาพ แต่ YOLO เจอรถในฉากมากกว่า (รวมคันที่ไม่ได้ติดป้าย) จึงถูกนับเป็น FP เกินจริง · <b>Recall กับ Type accuracy คือตัวเลขที่เชื่อถือได้</b></div>
+    <div class="note blue">🔎 <b>จุดสับหลัก:</b> รถกระบะ↔เก๋ง (84 กระบะถูกทายเป็นเก๋ง, 26 เก๋งเป็นกระบะ) — ตรงกับข้อจำกัด COCO ที่ไม่มีคลาส "กระบะ" แยกจริง</div>
+  </div>
+
+  <!-- ================= B ================= -->
+  <h2><span class="b">B</span> Re-ID — ความสามารถแยกตัวตนรถ</h2>
+  <div class="card">
+    <b>ขั้นตอน</b> (วัดอัตโนมัติ ไม่ต้อง label คน)
+    <ol class="steps">
+      <li>ดึง track จริงจาก 3 กล้อง (chaimaha/police/ruenrom) — แยกรถ (VeRi) และมอเตอร์ไซค์ (OSNet)</li>
+      <li>embed crop หลายเฟรมต่อ track ด้วยโมเดล Re-ID</li>
+      <li><b>Positive</b> = crop คนละเฟรมของ track เดียวกัน (รถคันเดียวกันแน่นอน) · <b>Negative</b> = crop คนละ track</li>
+      <li>คำนวณ cosine ทั้งสองกลุ่ม → <b>ROC-AUC, EER, Precision/Recall/F1</b> ที่ threshold ต่าง ๆ</li>
+    </ol>
+  </div>
+  <table>
+    <tr><th>โมเดล</th><th>AUC ↑</th><th></th><th>EER ↓</th><th>same-car cos</th><th>diff-car cos</th><th>margin</th><th>F1 @0.62</th><th>best F1 (th)</th></tr>
+    <tr><td class="name">🚗 VeRi — รถ</td><td><b>0.989</b></td><td><span class="bar"><i style="width:98.9%"></i></span></td><td>0.046</td><td>0.881</td><td>0.450</td><td><span class="hl">+0.43</span></td><td>0.930</td><td>0.959 (0.70)</td></tr>
+    <tr><td class="name">🏍️ OSNet — มอไซค์</td><td><b>0.986</b></td><td><span class="bar"><i style="width:98.6%"></i></span></td><td>0.041</td><td>0.900</td><td>0.607</td><td><span class="hl">+0.29</span></td><td>0.820</td><td>0.965 (0.74)</td></tr>
+    <tr><td class="name" style="color:#94a3b8">↳ ถ้าใช้ VeRi กับมอไซค์ (baseline)</td><td style="color:#94a3b8">0.971</td><td><span class="bar"><i style="width:97.1%;background:#f59e0b"></i></span></td><td style="color:#94a3b8">0.079</td><td style="color:#94a3b8">0.904</td><td style="color:#94a3b8">0.703</td><td style="color:#94a3b8">+0.20</td><td style="color:#94a3b8">0.701</td><td style="color:#94a3b8">0.921 (0.82)</td></tr>
+  </table>
+  <div class="note blue">✅ <b>พิสูจน์การออกแบบ dual Re-ID:</b> กับมอเตอร์ไซค์ <b>OSNet ดันคันที่ต่างกันให้ห่างกว่า</b> (diff 0.607 เทียบ VeRi 0.703) → AUC สูงกว่า (0.986 vs 0.971), EER ต่ำกว่า (0.041 vs 0.079), best-F1 ดีกว่า (0.965 vs 0.921) = แยกมอไซค์ได้ดีกว่าจริง</div>
+  <div class="note">⚠️ <b>ตีความ:</b> ตัวเลขนี้วัด "แยก track ในกล้อง" (positive คือรถคันเดิมเฟรมใกล้กัน = ง่าย) → มองในแง่ดีกว่างานจริงข้ามกล้อง · การจับคู่ <b>ข้ามกล้อง</b> จริง (จากคู่ที่ตรวจด้วยมือ) margin แคบกว่า: same ~0.68–0.74 vs diff ~0.50 — เพราะมุมกล้อง/แสงต่างกัน</div>
+
+  <div class="foot">TaThip · วัดจาก ground truth จริง (Thai test 467 ภาพ + track 3 กล้อง) · สร้างด้วย <code>eval/run_eval.py</code> → <code>eval/results.json</code></div>
+</div>
+</body>
+</html>

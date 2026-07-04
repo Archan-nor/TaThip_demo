@@ -1,0 +1,13 @@
+pywebview>=6
+opencv-python
+numpy
+easyocr
+ultralytics
+torch
+torchvision
+torchreid
+# หมายเหตุ:
+# - torchreid ใช้โหลด OSNet (person Re-ID ของมอเตอร์ไซค์) + VeRi backbone
+# - Re-ID weights (veri_sbs_R50-ibn.pth, osnet_ain_x1_0_dg.pth) + veri_extractor.py
+#   ไม่รวมในรีโพ (ไฟล์ใหญ่) — ตั้ง path ด้วย env TATHIP_BDI (ดูตัวแปร BDI ใน app.py)
+# - yolo26s.pt: ultralytics ดาวน์โหลดให้อัตโนมัติครั้งแรก
